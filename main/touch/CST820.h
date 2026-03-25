@@ -1,0 +1,39 @@
+#ifndef _CST820_H
+#define _CST820_H
+
+#include "driver/gpio.h"
+#include "driver/i2c_master.h"
+#include <cstdint>
+
+#define I2C_ADDR_CST820 0x15
+
+enum GESTURE
+{
+    None = 0x00,
+    SlideDown = 0x01,
+    SlideUp = 0x02,
+    SlideLeft = 0x03,
+    SlideRight = 0x04,
+    SingleTap = 0x05,
+    DoubleTap = 0x0B,
+    LongPress = 0x0C
+};
+
+class CST820
+{
+public:
+    CST820(gpio_num_t sda_pin = GPIO_NUM_NC, gpio_num_t scl_pin = GPIO_NUM_NC, gpio_num_t rst_pin = GPIO_NUM_NC, gpio_num_t int_pin = GPIO_NUM_NC);
+
+    void begin(void);
+    bool getTouch(uint16_t *x, uint16_t *y, uint8_t *gesture);
+
+private:
+    gpio_num_t _sda, _scl, _rst, _int;
+    i2c_master_bus_handle_t _bus_handle;
+    i2c_master_dev_handle_t _dev_handle;
+
+    uint8_t i2c_read(uint8_t addr);
+    uint8_t i2c_read_continuous(uint8_t addr, uint8_t *data, uint32_t length);
+    void i2c_write(uint8_t addr, uint8_t data);
+};
+#endif

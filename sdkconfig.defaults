@@ -1,0 +1,11 @@
+# ESP32 target
+CONFIG_IDF_TARGET="esp32"
+
+# LVGL
+CONFIG_LV_FONT_MONTSERRAT_24=y
+
+# SPI RAM (PSRAM) - disable if not present
+CONFIG_SPIRAM=n
+
+# Flash size
+CONFIG_ESPTOOLPY_FLASHSIZE_4MB=y

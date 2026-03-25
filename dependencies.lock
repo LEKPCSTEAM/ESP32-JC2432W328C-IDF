@@ -1,0 +1,18 @@
+dependencies:
+  idf:
+    source:
+      type: idf
+    version: 5.5.3
+  lovyanGFX:
+    component_hash: 4b16f8e694fa4868f1312a4d593f5e4eab57e0693b050e1d08220ae8dad16520
+    dependencies: []
+    source:
+      git: https://github.com/lovyan03/LovyanGFX.git
+      path: .
+      type: git
+    version: 6f6e9a052fc719ecb2b42640b0207215050d2560
+direct_dependencies:
+- lovyanGFX
+manifest_hash: fa25d381b33d66d7f7a5bac788306cfccde3fda9a513fe3d24ab55cde376763f
+target: esp32
+version: 2.0.0
