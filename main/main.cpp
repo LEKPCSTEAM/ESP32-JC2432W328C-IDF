@@ -1,10 +1,12 @@
 #include "esp_log.h"
-#include <cstdio>
 #include "soc/gpio_num.h"
 #include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
 
 #include "touch/CST820.h"
 #include "display/LGFX.h"
+#include "lvgl_port.h"
+#include <lvgl.h>
 
 #define CTP_SDA GPIO_NUM_33
 #define CTP_SCL GPIO_NUM_32
@@ -15,37 +17,30 @@ static LGFX tft;
 
 extern "C" void app_main()
 {
+    // Init hardware
     touch.begin();
 
     tft.init();
     tft.setRotation(0);
     tft.setBrightness(255);
-    tft.fillScreen(TFT_BLACK);
 
-    tft.setTextColor(TFT_WHITE, TFT_BLACK);
-    tft.setTextSize(1);
-    tft.setCursor(10, 30);
-    tft.println("Hello-ESP32-JC2432W328C!");
+    // Init LVGL + display/touch port
+    lvgl_port_init(tft, touch);
+
+    // Demo UI
+    lv_obj_t *label = lv_label_create(lv_screen_active());
+    lv_label_set_text(label, "Hello ESP32-JC2432W328C!");
+    lv_obj_align(label, LV_ALIGN_TOP_MID, 0, 20);
+
+    lv_obj_t *btn = lv_button_create(lv_screen_active());
+    lv_obj_align(btn, LV_ALIGN_CENTER, 0, 0);
+    lv_obj_t *btn_label = lv_label_create(btn);
+    lv_label_set_text(btn_label, "Touch Me");
     
-    tft.drawRect(10, 50, 220, 40, TFT_CYAN);
-    tft.setCursor(20, 60);
-    tft.setTextColor(TFT_YELLOW);
-    tft.setTextSize(2);
-    tft.println("Touch the screen");
+    // Start LVGL task after UI is ready
+    lvgl_port_start();
 
-    while(true) {
-        uint8_t gesture;
-        uint16_t touchX, touchY;
-
-        bool touched = touch.getTouch(&touchX, &touchY, &gesture);
-
-        if (touched) {
-            tft.fillCircle(touchX, touchY, 5, TFT_GREEN);
-            tft.setCursor(10, 280);
-            tft.setTextColor(TFT_WHITE, TFT_BLACK);
-            tft.printf("X:%3d Y:%3d G:%d ", touchX, touchY, gesture);
-        }
-
-        vTaskDelay(20 / portTICK_PERIOD_MS);
+    while (true) {
+        vTaskDelay(pdMS_TO_TICKS(1000));
     }
 }
